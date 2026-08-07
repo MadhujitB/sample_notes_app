@@ -4,23 +4,44 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.ViewModelProvider
+import com.example.notesapp.data.local.database.NotesDatabase
+import com.example.notesapp.data.repository.NoteRepository
 import com.example.notesapp.ui.screen.NotesScreen
 import com.example.notesapp.ui.theme.NotesAppTheme
+import com.example.notesapp.viewmodel.NotesViewModel
+import com.example.notesapp.viewmodel.NotesViewModelFactory
 
 class MainActivity : ComponentActivity() {
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
         enableEdgeToEdge()
+
+        // Create Database
+        val database = NotesDatabase.getDatabase(applicationContext)
+
+        // Get DAO
+        val noteDao = database.noteDao()
+
+        // Create Repository
+        val repository = NoteRepository(noteDao)
+
+        // Create ViewModel Factory
+        val factory = NotesViewModelFactory(repository)
+
+        // Create ViewModel
+        val viewModel = ViewModelProvider(
+            this,
+            factory
+        )[NotesViewModel::class.java]
+
         setContent {
             NotesAppTheme {
-                NotesScreen()   // A surface container using the 'background' color from the theme
+                NotesScreen(
+                    viewModel = viewModel
+                )
             }
         }
     }
